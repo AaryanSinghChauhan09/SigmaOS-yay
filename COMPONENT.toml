@@ -1,0 +1,30 @@
+# ---
+# schema: .sigmaos-component JSON schema
+# ---
+
+[component]
+name = "sigmaos-yay"
+kind = "package_manager"
+version = "1.0.0"
+format = "source"
+id = "sigmaos-yay"
+license = "GPL-3.0-or-later"
+description = "Enhanced AUR helper for SigmaOS with yay/paru-style features"
+
+[component.metadata]
+category = "sigmaos"
+branch = "main"
+docs = "github-wiki"
+
+[contract]
+provides = ["aur_helper", "package_search", "package_install"]
+depends_on = ["sigmaos-pacman", "sigmaos-pkg-solver"]
+
+[maturity]
+status = "Stable"
+test_evidence = "Manual testing of search/install/update operations"
+next_milestone = "Add voting/dependency resolution features"
+
+[capabilities]
+contract_version = "1.0.0"
+principles = ["DRY", "KISS", "SOLID"]
