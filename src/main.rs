@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 use sigmaos_yay::{AurPackage, BuildEnv, YayManager};
 use std::path::PathBuf;
 use std::process;

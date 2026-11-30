@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 //! SigmaOS yay — AUR package manager helper.
 //!
 //! Manages AUR package operations, build environments, and package
