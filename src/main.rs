@@ -29,7 +29,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     match args[1].as_str() {
         "add" => {
-            if args.len() < 5 { eprintln!("Usage: {} add <name> <version> <description>", args[0]); process::exit(1); }
+            if args.len() < 5 {
+                eprintln!("Usage: {} add <name> <version> <description>", args[0]);
+                process::exit(1);
+            }
             let pkg = AurPackage {
                 name: args[2].clone(),
                 version: args[3].clone(),
@@ -44,7 +47,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("Package added");
         }
         "remove" => {
-            if args.len() < 3 { eprintln!("Usage: {} remove <name>", args[0]); process::exit(1); }
+            if args.len() < 3 {
+                eprintln!("Usage: {} remove <name>", args[0]);
+                process::exit(1);
+            }
             mgr.remove_package(&args[2])?;
             mgr.save()?;
             println!("Package removed");
@@ -55,13 +61,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         "install" => {
-            if args.len() < 3 { eprintln!("Usage: {} install <name>", args[0]); process::exit(1); }
+            if args.len() < 3 {
+                eprintln!("Usage: {} install <name>", args[0]);
+                process::exit(1);
+            }
             mgr.mark_installed(&args[2])?;
             mgr.save()?;
             println!("Package marked as installed");
         }
         "build-env" => {
-            if args.len() < 3 { eprintln!("Usage: {} build-env <env>", args[0]); process::exit(1); }
+            if args.len() < 3 {
+                eprintln!("Usage: {} build-env <env>", args[0]);
+                process::exit(1);
+            }
             mgr.set_build_env(parse_env(&args[2]));
             mgr.save()?;
             println!("Build environment set");

@@ -78,12 +78,19 @@ impl YayManager {
             }
             let content = fs::read_to_string(&state_path)?;
             if let Ok(p) = serde_json::from_str::<Persist>(&content) {
-                for pkg in p.packages { packages.insert(pkg.name.clone(), pkg); }
+                for pkg in p.packages {
+                    packages.insert(pkg.name.clone(), pkg);
+                }
                 default_build_env = p.default_build_env;
             }
         }
 
-        Ok(Self { packages, default_build_env, aur_cache, state_path })
+        Ok(Self {
+            packages,
+            default_build_env,
+            aur_cache,
+            state_path,
+        })
     }
 
     pub fn save(&self) -> Result<(), YayError> {
@@ -92,8 +99,13 @@ impl YayManager {
             packages: Vec<&'a AurPackage>,
             default_build_env: &'a BuildEnv,
         }
-        if let Some(parent) = self.state_path.parent() { fs::create_dir_all(parent)?; }
-        let p = Persist { packages: self.packages.values().collect(), default_build_env: &self.default_build_env };
+        if let Some(parent) = self.state_path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let p = Persist {
+            packages: self.packages.values().collect(),
+            default_build_env: &self.default_build_env,
+        };
         fs::write(&self.state_path, serde_json::to_string_pretty(&p)?)?;
         Ok(())
     }
@@ -103,12 +115,17 @@ impl YayManager {
     }
 
     pub fn remove_package(&mut self, name: &str) -> Result<(), YayError> {
-        self.packages.remove(name).ok_or_else(|| YayError::PackageNotFound(name.to_string()))?;
+        self.packages
+            .remove(name)
+            .ok_or_else(|| YayError::PackageNotFound(name.to_string()))?;
         Ok(())
     }
 
     pub fn mark_installed(&mut self, name: &str) -> Result<(), YayError> {
-        let pkg = self.packages.get_mut(name).ok_or_else(|| YayError::PackageNotFound(name.to_string()))?;
+        let pkg = self
+            .packages
+            .get_mut(name)
+            .ok_or_else(|| YayError::PackageNotFound(name.to_string()))?;
         pkg.installed = true;
         pkg.installed_at = Some(Utc::now());
         Ok(())
