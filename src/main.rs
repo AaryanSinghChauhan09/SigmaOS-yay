@@ -17,6 +17,24 @@ fn parse_env(s: &str) -> BuildEnv {
     }
 }
 
+/// Installed version of a package via `sigmaos-pacman info --print %v`
+/// (localdb first). None when the package manager is unavailable.
+fn installed_version(name: &str) -> Option<String> {
+    let out = std::process::Command::new("sigmaos-pacman")
+        .args(["info", name, "--print", "%v"])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let v = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if v.is_empty() {
+        None
+    } else {
+        Some(v)
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
@@ -26,6 +44,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("  info <pkg>       Show AUR package info");
         eprintln!("  sync <pkg>       Clone/update the AUR git repo");
         eprintln!("  fetch <pkg>      Clone + build + install an AUR package");
+        eprintln!("  upgrade          Rebuild all installed AUR packages");
         eprintln!("  clean [pkg]      Remove AUR clones (all when no pkg)");
         process::exit(1);
     }
@@ -152,11 +171,66 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 process::exit(1);
             }
             match sigmaos_yay::aur::install(&args[2]) {
-                Ok(archive) => println!("installed {} → {}", args[2], archive.display()),
+                Ok(archive) => {
+                    println!("installed {} → {}", args[2], archive.display());
+                    // Record in yay state so `upgrade` tracks it.
+                    if mgr.get_package(&args[2]).is_none() {
+                        if let Ok(Some(info)) = sigmaos_yay::aur::info(&args[2]) {
+                            mgr.add_package(AurPackage {
+                                name: args[2].clone(),
+                                version: info.version,
+                                description: info.description,
+                                installed: false,
+                                build_env: mgr.default_build_env.clone(),
+                                build_dir: PathBuf::from("/build").join(&args[2]),
+                                installed_at: None,
+                            });
+                        }
+                    }
+                    let _ = mgr.mark_installed(&args[2]);
+                    let _ = mgr.save();
+                }
                 Err(e) => {
                     eprintln!("fetch failed: {e}");
                     process::exit(1);
                 }
+            }
+        }
+        "upgrade" => {
+            // yay -Syu for AUR packages: rebuild every package this
+            // helper installed whose AUR version moved ahead.
+            let names: Vec<String> = mgr
+                .packages
+                .values()
+                .filter(|p| p.installed)
+                .map(|p| p.name.clone())
+                .collect();
+            if names.is_empty() {
+                println!("no AUR packages installed");
+            } else {
+                let mut upgraded = 0usize;
+                for name in names {
+                    let aur = match sigmaos_yay::aur::info(&name) {
+                        Ok(Some(i)) => i,
+                        _ => continue,
+                    };
+                    let installed_ver = installed_version(&name).unwrap_or_default();
+                    if installed_ver == aur.version {
+                        continue;
+                    }
+                    println!("upgrading {} {} -> {}", name, installed_ver, aur.version);
+                    match sigmaos_yay::aur::install(&name) {
+                        Ok(_) => {
+                            upgraded += 1;
+                            if let Some(p) = mgr.packages.get_mut(&name) {
+                                p.version = aur.version.clone();
+                            }
+                        }
+                        Err(e) => eprintln!("{}: upgrade failed: {e}", name),
+                    }
+                }
+                let _ = mgr.save();
+                println!("{} package(s) upgraded", upgraded);
             }
         }
         "clean" => {
