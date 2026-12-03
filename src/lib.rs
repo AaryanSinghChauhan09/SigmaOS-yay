@@ -6,6 +6,8 @@
 
 #![forbid(unsafe_code)]
 
+pub mod aur;
+
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
