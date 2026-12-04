@@ -85,13 +85,49 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         "install" => {
+            // yay -S <pkg>: repo packages go through sigmaos-pacman;
+            // anything else is treated as an AUR package.
             if args.len() < 3 {
                 eprintln!("Usage: {} install <name>", args[0]);
                 process::exit(1);
             }
-            mgr.mark_installed(&args[2])?;
-            mgr.save()?;
-            println!("Package marked as installed");
+            let name = &args[2];
+            let in_repo = sigmaos_yay::pacman_installed(name).unwrap_or(false)
+                || sigmaos_yay::repo_has(name).unwrap_or(false);
+            if in_repo {
+                match sigmaos_yay::pacman_install(name) {
+                    Ok(()) => println!("installed {} via sigmaos-pacman", name),
+                    Err(e) => {
+                        eprintln!("install failed: {e}");
+                        process::exit(1);
+                    }
+                }
+            } else {
+                match sigmaos_yay::aur::install(name) {
+                    Ok(archive) => {
+                        println!("installed {} → {}", name, archive.display());
+                        if mgr.get_package(name).is_none() {
+                            if let Ok(Some(info)) = sigmaos_yay::aur::info(name) {
+                                mgr.add_package(AurPackage {
+                                    name: name.clone(),
+                                    version: info.version,
+                                    description: info.description,
+                                    installed: false,
+                                    build_env: mgr.default_build_env.clone(),
+                                    build_dir: PathBuf::from("/build").join(name),
+                                    installed_at: None,
+                                });
+                            }
+                        }
+                        let _ = mgr.mark_installed(name);
+                        let _ = mgr.save();
+                    }
+                    Err(e) => {
+                        eprintln!("install failed: {e}");
+                        process::exit(1);
+                    }
+                }
+            }
         }
         "build-env" => {
             if args.len() < 3 {

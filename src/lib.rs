@@ -23,6 +23,8 @@ pub enum YayError {
     Serialization(#[from] serde_json::Error),
     #[error("Package not found: {0}")]
     PackageNotFound(String),
+    #[error("{0}")]
+    Other(String),
 }
 
 /// Build environment type.
@@ -143,6 +145,48 @@ impl YayManager {
 
     pub fn set_build_env(&mut self, env: BuildEnv) {
         self.default_build_env = env;
+    }
+}
+
+/// `sigmaos-pacman installed <pkg>` — exact localdb match (exit 0/1).
+pub fn pacman_installed(name: &str) -> Result<bool, YayError> {
+    let status = std::process::Command::new("sigmaos-pacman")
+        .args(["installed", name])
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map_err(YayError::Io)?;
+    Ok(status.success())
+}
+
+/// True when `sigmaos-pacman info` resolves the name to a *repo*
+/// package (repo field is not "aur"/"local"). AUR-only names return
+/// false so callers fall through to the AUR path.
+pub fn repo_has(name: &str) -> Result<bool, YayError> {
+    let out = std::process::Command::new("sigmaos-pacman")
+        .args(["info", name, "--print", "%r"])
+        .output()
+        .map_err(YayError::Io)?;
+    if !out.status.success() {
+        return Ok(false);
+    }
+    let repo = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    Ok(!repo.is_empty() && repo != "aur" && repo != "local")
+}
+
+/// Install a repo package through sigmaos-pacman.
+pub fn pacman_install(name: &str) -> Result<(), YayError> {
+    let status = std::process::Command::new("sigmaos-pacman")
+        .args(["install", name])
+        .status()
+        .map_err(YayError::Io)?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(YayError::Other(format!(
+            "sigmaos-pacman install {} failed",
+            name
+        )))
     }
 }
 
