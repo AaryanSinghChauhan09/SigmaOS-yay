@@ -1,6 +1,6 @@
 ---
 name: sigmaos-yay-maintenance
-description: Maintain SigmaOS-yay (sigmaos): Enhanced AUR helper for SigmaOS with yay/paru-style features
+description: "Maintain SigmaOS-yay (sigmaos): Enhanced AUR helper for SigmaOS with yay/paru-style features"
 ---
 
 # SigmaOS-yay Maintenance & Parity Skill
