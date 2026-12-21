@@ -3,7 +3,7 @@ name = "sigmaos_yay"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: AUR package manager helper"
+description = "Enhanced AUR helper for SigmaOS with yay/paru-style features"
 
 [lib]
 name = "sigmaos_yay"
