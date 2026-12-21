@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-yay
 - **Description:** Enhanced AUR helper for SigmaOS with yay/paru-style features
-- **Implementation:** Rust crate — 3 source file(s), ~860 LOC
+- **Implementation:** Rust — 3 source file(s), ~860 LOC + 1 shell script(s), ~76 LOC
 - **Language:** rust · **Maturity:** Stable
 - **Tests:** no `tests/` dir · **CI workflows:** 1
 - **Last commit:** docs: sync AGENTS.md skills and add missing wiki Home.md (2026-12-20)
