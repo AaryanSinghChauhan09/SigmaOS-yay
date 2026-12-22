@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  aur_helper  package_search  package_install
+- Provides:  `aur_helper`, `package_search`, `package_install`
 - Depends on:  sigmaos-pacman  sigmaos-pkg-solver
 - Interconnect hook: `tools-sigmaos.sh`
 
