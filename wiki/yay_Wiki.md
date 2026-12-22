@@ -6,7 +6,7 @@ Enhanced AUR helper for SigmaOS with yay/paru-style features
 
 SigmaOS-yay is a SigmaOS component. **Kind:** package_manager · **Category:** sigmaos
 
-**Provides:** `aur_helper` `package_search` `package_install`
+**Provides:** `aur_helper`, `package_search`, `package_install`
 
 **Depends on:** `sigmaos-pacman` `sigmaos-pkg-solver`
 
