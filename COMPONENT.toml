@@ -18,8 +18,7 @@ docs = "github-wiki"
 
 [contract]
 provides = ["aur_helper", "package_search", "package_install"]
-depends_on = ["sigmaos-pacman", "sigmaos-pkg-solver"]
-
+depends_on = ["SigmaOS-pacman", "SigmaOS-pkg-solver"]
 [maturity]
 status = "Stable"
 test_evidence = "Manual testing of search/install/update operations"
