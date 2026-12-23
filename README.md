@@ -58,6 +58,12 @@ The component follows the SOLID principles:
 - **Interface Segregation**: Minimal, focused command APIs
 - **Dependency Inversion**: Depends on abstractions (pkg-core, pkg-solver)
 
+## What's next
+
+- Declared next milestone: Add voting/dependency resolution features
+- Regression-watch: keep parity audits green, respond to fleet issues, and document behavior changes in `wiki/`.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-pacman](https://github.com/AaryanSinghChauhan09/SigmaOS-pacman) — Base package manager
