@@ -21,7 +21,7 @@ Use this skill whenever modifying `SigmaOS-yay` code, tests, manifests, or docum
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not declared in COMPONENT.toml |
 | **Provides** | "aur_helper", "package_search", "package_install" |
-| **Depends on** | "sigmaos-pacman", "sigmaos-pkg-solver" |
+| **Depends on** | "SigmaOS-pacman", "SigmaOS-pkg-solver" |
 
 ## 2. Current Status
 
