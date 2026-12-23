@@ -8,6 +8,7 @@ kind = "package_manager"
 version = "0.1.0"
 format = "source"
 id = "sigmaos-yay"
+language = "rust"
 license = "GPL-3.0-or-later"
 description = "Enhanced AUR helper for SigmaOS with yay/paru-style features"
 
